@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>MapCourt</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
+<link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/mapcourt.css"/>
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div><span>Загрузка…</span></div>
+
+<!-- ===== ВХОД ===== -->
+<div id="authOverlay" class="auth-overlay hidden">
+<div class="auth-hero">
+<div class="auth-logo"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M15 15h34L21 45h28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 55h26" stroke="#4da3ff" stroke-width="5" stroke-linecap="round"/></svg><h1>MapCourt</h1></div>
+<p class="auth-slogan">Найди. Собери. Играй.</p>
+</div>
+<div class="auth-cta" id="authCta">
+<button class="btn btn-primary btn-lg" onclick="openAuthSheet('register')">Начать</button>
+<button class="btn btn-ghost btn-lg" onclick="openAuthSheet('login')">Войти</button>
+</div>
+<div class="auth-sheet" id="authSheet" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
+<div class="auth-sheet-head"><button class="icon-btn" onclick="closeAuthSheet()" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="seg auth-tabs"><button class="active" id="tabLogin" onclick="switchAuthTab('login')">Вход</button><button id="tabRegister" onclick="switchAuthTab('register')">Регистрация</button></div></div>
+<div id="formLogin" class="auth-form active">
+<div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" placeholder="email@example.com" autocomplete="username"></div>
+<div class="field"><label for="loginPassword">Пароль</label><div class="pwd-wrap"><input type="password" id="loginPassword" placeholder="Ваш пароль" autocomplete="current-password"><button type="button" class="pwd-toggle" onclick="togglePwd('loginPassword',this)" aria-label="Показать пароль"><span class="pwd-ic"></span></button></div></div>
+<button class="btn btn-primary btn-lg auth-submit" onclick="doLogin()">Войти</button><div id="loginError" class="auth-error"><span></span></div>
+<button type="button" class="link-btn" onclick="forgotPassword()">Забыли пароль?</button>
+</div>
+<div id="formRegister" class="auth-form">
+<div class="field"><label for="regName">Имя</label><input type="text" id="regName" placeholder="Как вас зовут" autocomplete="given-name"></div>
+<div class="field"><label for="regSurname">Фамилия</label><input type="text" id="regSurname" placeholder="Ваша фамилия" autocomplete="family-name"></div>
+<div class="field"><label for="regEmail">Email</label><input type="email" id="regEmail" placeholder="email@example.com" autocomplete="username"></div>
+<div class="field"><label for="regPassword">Пароль</label><div class="pwd-wrap"><input type="password" id="regPassword" placeholder="Минимум 4 символа" autocomplete="new-password"><button type="button" class="pwd-toggle" onclick="togglePwd('regPassword',this)" aria-label="Показать пароль"><span class="pwd-ic"></span></button></div></div>
+<div class="field"><label>Виды спорта</label><div class="sports-check-group" id="regSportsGroup">
+<label class="sport-check"><input type="checkbox" value="basketball" onchange="updateSportCheckStyle(this)"> Баскетбол</label>
+<label class="sport-check"><input type="checkbox" value="football" onchange="updateSportCheckStyle(this)"> Футбол</label>
+<label class="sport-check"><input type="checkbox" value="workout" onchange="updateSportCheckStyle(this)"> Воркаут</label>
+<label class="sport-check"><input type="checkbox" value="other" onchange="updateSportCheckStyle(this)"> Другое</label>
+</div></div>
+<label class="auth-privacy"><input type="checkbox" id="agreePrivacy"><span>Согласен с <a onclick="showPrivacy();event.preventDefault()">политикой конфиденциальности</a></span></label>
+<button class="btn btn-primary btn-lg auth-submit" id="regSubmitBtn" onclick="doRegister()" disabled>Зарегистрироваться</button><div id="regError" class="auth-error"><span></span></div></div>
+<div class="auth-note">Отметки на площадках видны другим пользователям: так работает счётчик «сейчас здесь».</div>
+</div>
+</div>
+
+<div id="privacyOverlay" class="modal privacy-overlay" onclick="if(event.target===this||event.target.classList.contains('modal-backdrop'))hidePrivacy()"><div class="modal-backdrop"></div><div class="modal-sheet privacy-box">
+<h2>Политика конфиденциальности</h2>
+<p>Мы собираем: имя, фамилию, email, пароль (хранится не в открытом виде), виды спорта, фото профиля, отметки на площадках, избранное, объявления об играх и сообщения.</p>
+<h3>Как используются данные</h3>
+<p>Для входа, отображения профиля, счётчика людей на площадке, поиска игроков и переписки. Данные не передаются третьим лицам.</p>
+<h3>Видимость</h3>
+<p>Ваше имя и вид спорта видны другим пользователям, когда вы отмечены на площадке или зовёте игроков. Отметка снимается через 4 часа или при выходе.</p>
+<h3>Хранение</h3>
+<p>Данные хранятся на сервере приложения, а не только на вашем устройстве.</p>
+<button class="btn btn-primary btn-lg" onclick="hidePrivacy()">Понятно</button>
+</div></div>
+
+<!-- ===== КАРТА ===== -->
+<div id="map"></div>
+<div class="map-top app-hidden" id="mapTop">
+<div class="map-top-row">
+<div class="search-wrap" id="searchBar">
+<div class="search-bar"><span class="search-icon" data-ic="search"></span><input type="text" class="search-input" id="searchInput" placeholder="Поиск площадки" aria-label="Поиск площадки" autocomplete="off"><button class="search-clear" id="searchClear" onclick="clearSearch()" aria-label="Очистить"><span data-ic="x" data-size="16"></span></button></div>
+<div class="search-results" id="searchResults"></div>
+</div>
+<button class="round-btn filter-btn" id="filterBtn" onclick="openFilters()" aria-label="Фильтры"><span data-ic="sliders" data-size="22"></span><i class="fdot"></i></button>
+</div>
+<div class="menu" id="menu">
+<span class="city-chip"><span data-ic="pin" data-size="16"></span>Минск</span>
+<button class="pill" data-cat="basketball" onclick="filter('basketball',this)"><i class="pdot" style="background:#f26a1b"></i>Баскетбол <span class="chip-count" data-count="basketball"></span></button>
+<button class="pill" data-cat="football" onclick="filter('football',this)"><i class="pdot" style="background:#1fa85a"></i>Футбол <span class="chip-count" data-count="football"></span></button>
+<button class="pill" data-cat="workout" onclick="filter('workout',this)"><i class="pdot" style="background:#e5484d"></i>Воркаут <span class="chip-count" data-count="workout"></span></button>
+</div>
+</div>
+<button class="round-btn geo-btn app-hidden" id="geoBtn" onclick="locateMe()" aria-label="Моё местоположение"><span data-ic="locate" data-size="22"></span></button>
+
+<div class="near-card" id="nearCard"></div>
+
+<!-- карточка площадки -->
+<div id="box" class="sheetbox" role="dialog" aria-label="Площадка"><div class="grabber"></div>
+<div class="photo-side">
+<div class="photo-placeholder" id="photoArt"></div>
+<div class="gallery" id="gallery"></div>
+<button class="round-btn glass close" onclick="closeCard()" aria-label="Закрыть"><span data-ic="x" data-size="20"></span></button>
+<button class="round-btn glass fav-btn" id="favBtn" onclick="toggleFavorite()" aria-label="В избранное"><span data-ic="star" data-size="20"></span></button>
+<button class="g-nav g-prev" id="gPrev" onclick="galleryStep(-1)" aria-label="Назад"><span data-ic="back" data-size="18"></span></button><button class="g-nav g-next" id="gNext" onclick="galleryStep(1)" aria-label="Дальше"><span data-ic="chev" data-size="18"></span></button>
+<div class="gallery-count" id="galleryCount"></div><div class="gallery-dots" id="galleryDots"></div>
+</div>
+<div class="info-side">
+<div class="title-row"><h2 id="title">Название</h2><span id="type" class="type-text"></span></div>
+<div class="meta-row" id="metaRow"></div>
+<div class="stat-row"><div class="stat"><span class="stat-label">Цена</span><span id="quick-price">&mdash;</span></div><div class="stat"><span class="stat-label">Часы работы</span><span id="quick-status">&mdash;</span></div><div class="stat"><span class="stat-label">Сейчас здесь</span><span id="quick-live">&mdash;</span></div></div>
+<div class="spec-row" id="specRow"></div>
+<button id="checkinToggle" class="checkin-btn" onclick="toggleCheckin()" style="display:none"></button>
+<div class="hint" id="checkinHint">Отметка действует 4 часа: другие игроки увидят, что вы на площадке</div>
+<div id="checkedInList" class="checked-in-users"></div>
+<div class="action-row"><button class="action-btn primary" id="routeBtn" onclick="openRoute()"></button><button class="action-btn secondary" onclick="copyCoords(event)"></button></div>
+<div class="games-box" id="gamesBox">
+<div class="games-head"><span class="games-title" id="gamesTitle"></span><button class="games-add-btn" id="gamesAddBtn" onclick="openGameForm()"></button></div>
+<div class="game-form" id="gameForm">
+<div class="game-form-row"><select id="gameDay" class="input"></select><input type="time" id="gameTime" class="input"></div>
+<div class="game-form-row"><select id="gamePlayers" class="input"><option value="1">Нужен 1 игрок</option><option value="2" selected>Нужно 2 игрока</option><option value="3">Нужно 3 игрока</option><option value="4">Нужно 4 игрока</option><option value="5">Нужно 5 игроков</option><option value="6">Нужно 6 игроков</option><option value="8">Нужно 8 игроков</option><option value="10">Нужно 10 игроков</option></select></div>
+<input type="text" id="gameNote" class="input" maxlength="200" placeholder="Комментарий (например: играем 3×3, нужен мяч)">
+<div class="game-form-row"><button class="btn btn-primary" id="gameSubmit" onclick="submitGame()">Опубликовать</button><button class="btn btn-soft" onclick="closeGameForm()">Отмена</button></div>
+</div>
+<div id="gamesList"></div>
+</div>
+<button id="expandBtn" onclick="toggleDetails()">Подробнее</button>
+<div id="details" class="details-section"><div class="details-inner"><div class="desc-block"><span class="info-label">Описание</span><div id="info" class="desc-text">&mdash;</div></div><div class="info-grid"><div class="info-item"><span class="info-label">Покрытие</span><span id="surface" class="info-value">&mdash;</span></div><div class="info-item"><span class="info-label">Сетка на кольцах</span><span id="net" class="info-value">&mdash;</span></div><div class="info-item"><span class="info-label">Освещение</span><span id="light" class="info-value">&mdash;</span></div><div class="info-item"><span class="info-label">Парковка</span><span id="parking" class="info-value">&mdash;</span></div><div class="info-item dup"><span class="info-label">Сейчас здесь</span><span class="info-value"><span id="online" class="online-count">0</span> чел.</span></div><div class="info-item dup"><span class="info-label">Время работы</span><span id="status" class="info-value">&mdash;</span></div><div class="info-item"><span class="info-label">Рейтинг</span><span id="rating" class="info-value">&mdash;</span></div><div class="info-item"><span class="info-label">Координаты</span><span id="coords" class="info-value">&mdash;</span></div></div><button id="videoBtn" onclick="toggleVideo()">Смотреть видео</button><div id="videoContainer"></div></div></div>
+</div></div>
+
+<div class="route-info-panel" id="routeInfoPanel"><div class="route-main-row"><div class="route-details"><div class="rd-dist" id="routeDist">&mdash;</div><div class="rd-time" id="routeTime">&mdash;</div><div class="rd-mode" id="routeMode">Пешком</div></div><button class="round-btn route-close" onclick="clearRoute()" aria-label="Скрыть маршрут"><span data-ic="x" data-size="18"></span></button></div><div class="route-actions-row"><div class="seg route-mode-bar"><button class="route-mode-btn active" data-mode="foot" onclick="setRouteMode('foot')">Пешком</button><button class="route-mode-btn" data-mode="bike" onclick="setRouteMode('bike')">Вело</button><button class="route-mode-btn" data-mode="car" onclick="setRouteMode('car')">Авто</button></div><button class="btn btn-primary nav-btn start" id="navBtn" onclick="toggleNavigation()"></button></div></div>
+<div class="route-loading-overlay" id="routeLoading"><div class="spinner"></div><div class="rl-text">Строю маршрут…</div></div>
+
+<!-- ===== НИЖНЕЕ МЕНЮ ===== -->
+<nav class="bottom-nav app-hidden" id="fabGroup" aria-label="Основное меню">
+<button class="nav-tab active" data-tab="map" onclick="navTo('map')"><span data-ic="map" data-size="24"></span><span class="nl">Карта</span></button>
+<button class="nav-tab" data-tab="games" onclick="navTo('games')"><span data-ic="calendar" data-size="24"></span><span class="nl">Игры</span></button>
+<button class="nav-tab" data-tab="chats" onclick="navTo('chats')"><span data-ic="chat" data-size="24"></span><span class="nl">Чаты</span><span class="fab-badge" id="reqBadge" style="display:none">0</span></button>
+<button class="nav-tab" data-tab="profile" onclick="navTo('profile')"><span data-ic="user" data-size="24"></span><span class="nl">Профиль</span></button>
+</nav>
+
+<!-- ===== СТРАНИЦЫ ВКЛАДОК ===== -->
+<section class="page" id="gamesPage" aria-label="Игры">
+<header class="page-head"><h1>Игры рядом</h1><button class="round-btn" onclick="openNewGame()" aria-label="Создать игру"><span data-ic="plus" data-size="22"></span></button></header>
+<div class="seg page-seg" id="gamesScope"><button class="active" data-scope="near" onclick="setGamesScope('near')">Рядом</button><button data-scope="mine" onclick="setGamesScope('mine')">Мои игры</button></div>
+<div class="chips-row" id="gamesSportChips"><button class="pill active" data-sport="all" onclick="setGamesSport('all')">Все</button><button class="pill" data-sport="basketball" onclick="setGamesSport('basketball')">Баскетбол</button><button class="pill" data-sport="football" onclick="setGamesSport('football')">Футбол</button><button class="pill" data-sport="workout" onclick="setGamesSport('workout')">Воркаут</button></div>
+<div class="chips-row" id="gamesTimeChips"><button class="pill active" data-time="any" onclick="setGamesTime('any')">Любое время</button><button class="pill" data-time="today" onclick="setGamesTime('today')">Сегодня</button><button class="pill" data-time="tomorrow" onclick="setGamesTime('tomorrow')">Завтра</button></div>
+<div class="page-body" id="gamesPageList"></div>
+</section>
+
+<section class="page" id="chatsPage" aria-label="Чаты">
+<header class="page-head"><h1>Чаты</h1><button class="round-btn" onclick="toggleFriendsPanel()" aria-label="Друзья"><span data-ic="users" data-size="22"></span></button></header>
+<div class="page-body" id="chatsList"></div>
+</section>
+
+<section class="page" id="profilePage" aria-label="Профиль">
+<header class="page-head"><h1>Профиль</h1><button class="round-btn" onclick="toggleSettingsPanel()" aria-label="Настройки"><span data-ic="gear" data-size="22"></span></button></header>
+<div class="page-body" id="profileBody"></div>
+</section>
+
+<!-- ===== ВТОРИЧНЫЕ ЭКРАНЫ ===== -->
+<section class="sub" id="favPanel" aria-label="Избранные площадки"><header class="page-head"><button class="round-btn" onclick="toggleFavPanel()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button><h1>Избранное</h1></header><div class="page-body" id="favList"></div></section>
+
+<section class="sub" id="friendsPanel" aria-label="Друзья">
+<header class="page-head"><button class="round-btn" onclick="toggleFriendsPanel()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button><h1>Друзья</h1></header>
+<div class="seg page-seg friends-tabs">
+<button class="ftab active" data-tab="friends" onclick="switchFriendsTab('friends')">Друзья</button>
+<button class="ftab" data-tab="requests" onclick="switchFriendsTab('requests')">Заявки<span class="ftab-badge" id="reqTabBadge" style="display:none">0</span></button>
+<button class="ftab" data-tab="find" onclick="switchFriendsTab('find')">Найти</button>
+</div>
+<div class="page-body">
+<div id="friendsTabFriends" class="friends-tab-body"></div>
+<div id="friendsTabRequests" class="friends-tab-body app-hidden"></div>
+<div id="friendsTabFind" class="friends-tab-body app-hidden">
+<div class="field-search"><span data-ic="search" data-size="18"></span><input type="text" class="find-input" id="findUserInput" placeholder="Имя или фамилия" aria-label="Поиск людей" oninput="renderFindUsers()"></div>
+<div id="findUserResults"></div>
+</div>
+</div>
+</section>
+
+<section class="sub" id="settingsPanel" aria-label="Настройки">
+<header class="page-head"><button class="round-btn" onclick="toggleSettingsPanel()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button><h1>Настройки</h1></header>
+<div class="page-body">
+<div class="group settings-me"><div class="settings-avatar-row"><div class="settings-avatar-preview" id="settingsAvatarPreview"></div><div><div class="me-name" id="settingsName">—</div><div class="me-sub" id="settingsEmail"></div></div></div>
+<div class="settings-btn-row"><button class="btn btn-soft btn-sm" onclick="document.getElementById('avatarFileInput').click()"><span data-ic="camera" data-size="18"></span> Загрузить фото</button><button class="btn btn-soft btn-sm" id="avatarRemoveBtn" onclick="removeAvatar()" style="display:none">Удалить</button></div>
+<input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarSelected(event)"></div>
+<div class="group-title">Поддержка</div>
+<div class="group settings-support"><textarea class="input" id="supportText" placeholder="Опишите вопрос или проблему" aria-label="Сообщение в поддержку"></textarea><button class="btn btn-primary" onclick="sendSupportMessage(this)"><span data-ic="send" data-size="18"></span> Отправить</button></div>
+<div class="group"><button class="list-row" onclick="showPrivacy()"><span class="lr-ic" data-ic="shield" data-size="22"></span><span class="lr-t">Политика конфиденциальности</span><span class="lr-c" data-ic="chev" data-size="18"></span></button></div>
+<div class="group"><button class="list-row danger" onclick="doLogout()"><span class="lr-ic" data-ic="logout" data-size="22"></span><span class="lr-t">Выйти из аккаунта</span></button></div>
+</div>
+</section>
+
+<section class="sub chat-overlay" id="chatOverlay" aria-label="Переписка">
+<header class="chat-head">
+<button class="round-btn" onclick="closeChat()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button>
+<div class="chat-avatar" id="chatAvatar"></div>
+<div class="chat-who"><div class="chat-name" id="chatName">—</div><div class="chat-status" id="chatStatus">—</div></div>
+</header>
+<div class="chat-banner app-hidden" id="chatBanner"></div>
+<div class="chat-messages" id="chatMessages"></div>
+<div class="chat-input-row"><input type="text" id="chatInput" placeholder="Написать сообщение" aria-label="Сообщение" onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="send-btn" id="chatSendBtn" onclick="sendChatMessage()" aria-label="Отправить"><span data-ic="send" data-size="20"></span></button></div>
+</section>
+
+<!-- ===== ШТОРКИ ===== -->
+<div class="modal" id="filtersModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeFilters()"></div>
+<div class="modal-sheet" role="dialog" aria-label="Фильтры"><div class="grabber"></div>
+<div class="modal-head"><h2>Фильтры</h2><button class="round-btn sm" onclick="closeFilters()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<div class="f-title">Вид спорта</div>
+<div class="sport-grid" id="fSports"></div>
+<div class="f-title">Расстояние от вас</div>
+<div class="chips-row wrap" id="fDist"><button class="pill" data-d="1" onclick="setFDist(1)">1 км</button><button class="pill" data-d="3" onclick="setFDist(3)">3 км</button><button class="pill" data-d="5" onclick="setFDist(5)">5 км</button><button class="pill" data-d="10" onclick="setFDist(10)">10 км</button></div>
+<div class="f-hint" id="fDistHint"></div>
+<label class="switch-row"><span>Только бесплатные</span><input type="checkbox" id="fFree" onchange="setFBool('free',this.checked)"><i class="switch"></i></label>
+<label class="switch-row"><span>Сейчас на площадке есть люди</span><input type="checkbox" id="fNow" onchange="setFBool('now',this.checked)"><i class="switch"></i></label>
+<div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="resetFilters()">Сбросить</button><button class="btn btn-primary btn-lg" id="fApply" onclick="closeFilters()">Применить</button></div>
+</div></div>
+
+<div class="modal" id="pickVenueModal" aria-hidden="true"><div class="modal-backdrop" onclick="closePickVenue()"></div>
+<div class="modal-sheet tall" role="dialog" aria-label="Выбор площадки"><div class="grabber"></div>
+<div class="modal-head"><h2>Где играем?</h2><button class="round-btn sm" onclick="closePickVenue()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<div class="field-search"><span data-ic="search" data-size="18"></span><input type="text" id="pickVenueInput" placeholder="Название площадки" aria-label="Поиск площадки" oninput="renderPickVenue()"></div>
+<div class="pick-list" id="pickVenueList"></div>
+</div></div>
+
+<!-- ===== «ТЫ ЗДЕСЬ!» ===== -->
+<div class="success" id="checkinSuccess" aria-hidden="true" role="dialog" aria-label="Отметка создана">
+<div class="success-center">
+<div class="success-check"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" class="check-path"/></svg></div>
+<h2 class="success-title">Ты здесь!</h2>
+<div class="success-plate"><div class="success-venue" id="successVenue"></div><div class="success-text">Твой статус активен на 4 часа</div></div>
+</div>
+<div class="success-cta"><button class="btn btn-white btn-lg" onclick="closeCheckinSuccess()">Отлично!</button></div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/markercluster/leaflet.markercluster.js"></script>
+<script src="vendor/supabase/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/map.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/search.js"></script>
+<script src="js/favorites.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/friends.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/chats.js"></script>
+<script src="js/games.js"></script>
+<script src="js/gamespage.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/routing.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
