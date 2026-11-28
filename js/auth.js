@@ -102,12 +102,19 @@ async function loadSessionAndEnter(){
 /* ----- данные: каждый запрос выполняется один раз, даже если его вызвали одновременно ----- */
 function mapUsers(rows){return(rows||[]).map(p=>({id:p.id,name:p.name,surname:p.surname,sports:p.sports||[],avatar:p.avatar_url,favorites:p.favorites||[],lastSeen:p.last_seen?new Date(p.last_seen).getTime():0}))}
 function refreshUsersList(){
-  return dedupe('users',async()=>{const{data,error}=await sb.from('profiles').select(PROFILE_COLS);if(!error)USERS=mapUsers(data)});
+  return dedupe('users',async()=>{
+    const{data,error}=await sb.from('profiles').select(PROFILE_COLS_LITE);
+    if(error)return;
+    const prev=new Map(USERS.map(u=>[u.id,u.avatar]));   /* уже загруженные фото не теряем */
+    USERS=mapUsers(data).map(u=>{u.avatar=(currentUser&&u.id===currentUser.id)?currentUser.avatar:prev.get(u.id);return u});
+  });
 }
 /* лёгкое обновление «в сети»: только id и время последнего появления (без фото) */
 function refreshPresence(){
   return dedupe('presence',async()=>{
-    const{data,error}=await sb.from('profiles').select('id,last_seen');
+    /* только те, кто был активен последние 3 минуты: остальным «в сети» всё равно не бывать */
+    const since=new Date(Date.now()-180000).toISOString();
+    const{data,error}=await sb.from('profiles').select('id,last_seen').gt('last_seen',since);
     if(error||!data)return;
     const byId=new Map(USERS.map(u=>[u.id,u]));let unknown=false;
     data.forEach(p=>{const u=byId.get(p.id);if(u)u.lastSeen=p.last_seen?new Date(p.last_seen).getTime():0;else unknown=true});

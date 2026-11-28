@@ -2,6 +2,7 @@
    MapCourt — единая система оформления (светлая тема, голубой акцент)
    Сетка: 4/8 px. Радиусы: 12 / 16 / 20 / 28. Анимации: только transform и opacity.
    ========================================================================== */
+@font-face{font-family:'MC Brand';src:url(../fonts/montserrat-800-italic.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
 :root{
   --bg:#fff;--bg2:#f9fafb;--surf:#fff;--surf2:#f1f4f8;--line:#e5e7eb;
   --text:#0b1626;--muted:#5b6778;--faint:#8b96a7;
@@ -73,18 +74,15 @@ input,select,textarea{font:inherit;color:inherit}
 @keyframes skelPulse{0%,100%{opacity:1}50%{opacity:.45}}
 
 /* ---------- загрузка ---------- */
-.loading-overlay{position:fixed;inset:0;z-index:10001;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-weight:600;transition:opacity .3s}
+.loading-overlay{position:fixed;inset:0;z-index:10001;background:#f4f7fc url(../img/map-bg.svg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);font-weight:600;transition:opacity .3s}
 .loading-overlay.hidden{display:flex!important;opacity:0;pointer-events:none}
 
 /* ---------- вход ---------- */
-.auth-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;color:#fff;background:#0b1626 url(../img/hero-auth.jpg) center/cover no-repeat;overflow:hidden}
+.auth-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;color:var(--text);background:#f4f7fc url(../img/map-bg.svg) center/cover no-repeat;overflow:hidden}
 .auth-overlay.hidden{display:none!important}
-.auth-overlay::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,.62) 0%,rgba(6,14,30,.18) 38%,rgba(6,14,30,.88) 100%)}
 .auth-hero,.auth-cta{position:relative;width:100%;max-width:520px;margin:0 auto}
-.auth-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(24px + var(--safe-t)) 24px 0;animation:fadeUp .7s var(--ease) both}
-.auth-logo{display:flex;flex-direction:column;align-items:center;gap:8px}
-.auth-logo h1{font:700 48px/1 var(--font-h);letter-spacing:-.5px}
-.auth-slogan{font-size:17px;opacity:.92;font-weight:500;animation:fadeUp .7s .12s var(--ease) both}
+.auth-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(24px + var(--safe-t)) 24px 0;animation:fadeUp .7s var(--ease) both}
+.auth-slogan{font-size:17px;color:var(--muted);font-weight:500;margin-top:2px;animation:fadeUp .7s .12s var(--ease) both}
 .auth-cta{display:flex;flex-direction:column;gap:12px;padding:0 24px calc(28px + var(--safe-b));animation:fadeUp .7s .22s var(--ease) both}
 .auth-sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#fff;color:var(--text);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:12px 24px calc(24px + var(--safe-b));transform:translateY(105%);transition:transform .4s var(--ease);z-index:2;max-width:520px;margin:0 auto;box-shadow:var(--sh3)}
 .auth-sheet.show{transform:none}
@@ -459,11 +457,10 @@ button.game-player{cursor:pointer}
 .send-btn:disabled{opacity:.45}
 
 /* ---------- «Ты здесь!» ---------- */
-.success{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#0b1626 url(../img/hero-success.jpg) center/cover no-repeat;color:#fff;visibility:hidden;opacity:0;transition:opacity .35s ease,visibility 0s linear .35s}
+.success{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#f4f7fc url(../img/map-bg.svg) center/cover no-repeat;color:var(--text);visibility:hidden;opacity:0;transition:opacity .35s ease,visibility 0s linear .35s}
 .success.show{visibility:visible;opacity:1;transition-delay:0s}
-.success::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,.55),rgba(6,14,30,.45) 45%,rgba(6,14,30,.85))}
 .success-center{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
-.success-check{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;border:3px solid rgba(255,255,255,.9);background:rgba(56,189,248,.35);box-shadow:0 0 40px rgba(77,163,255,.7),inset 0 0 24px rgba(77,163,255,.35);transform:scale(.6);opacity:0}
+.success-check{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;border:6px solid #fff;background:var(--blue);box-shadow:0 0 0 8px rgba(56,189,248,.22),0 16px 36px rgba(20,87,255,.28);transform:scale(.6);opacity:0}
 .success.show .success-check{animation:checkIn .6s .15s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes checkIn{to{transform:scale(1);opacity:1}}
 .check-path{stroke-dasharray:30;stroke-dashoffset:30}
@@ -471,10 +468,12 @@ button.game-player{cursor:pointer}
 @keyframes draw{to{stroke-dashoffset:0}}
 .success-title{font:700 40px var(--font-h);opacity:0;transform:translateY(12px)}
 .success.show .success-title{animation:fadeUp .5s .6s var(--ease) forwards}
-.success-plate{max-width:320px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);opacity:0;transform:translateY(12px)}
+.success-plate{max-width:320px;padding:14px 18px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh1);opacity:0;transform:translateY(12px)}
 .success.show .success-plate{animation:fadeUp .5s .78s var(--ease) forwards}
 .success-venue{font-weight:700;font-size:16px;margin-bottom:4px}
-.success-text{font-size:15px;opacity:.95}
+.success-text{font-size:15px;color:var(--muted)}
+.success-brand{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:calc(22px + var(--safe-t)) 0 0}
+.success-brand img{width:30px;height:auto}
 .success-cta{position:relative;width:100%;max-width:520px;margin:0 auto;padding:0 24px calc(28px + var(--safe-b));opacity:0;transform:translateY(12px)}
 .success.show .success-cta{animation:fadeUp .5s .95s var(--ease) forwards}
 
@@ -504,3 +503,15 @@ button.game-player{cursor:pointer}
 
 .mk-cluster-wrap{background:none!important;border:0!important}
 .mk-cluster{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.25);display:grid;place-items:center;font:700 15px var(--font)}
+
+/* ---------- бренд MapCourt ---------- */
+.wordmark{font-family:'MC Brand','Montserrat',var(--font);font-weight:800;font-style:italic;letter-spacing:-.045em;line-height:1;color:#0b1220;white-space:nowrap}
+.wordmark span{color:#1457ff}
+.wm-xl{font-size:46px}.wm-md{font-size:30px}.wm-sm{font-size:20px}
+.btn-outline{border:1.5px solid var(--blue);color:var(--blue-d);background:rgba(255,255,255,.75)}
+.btn-outline:hover{background:var(--blue-soft)}
+.splash-pin,.auth-pin{display:block;filter:drop-shadow(0 14px 22px rgba(20,87,255,.28))}
+.auth-pin{width:170px;height:auto}
+.splash-pin{width:110px;height:auto}
+.profile-brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 0 12px;color:var(--faint);font-size:13px;text-align:center}
+.profile-brand img{width:44px;height:auto;opacity:.95}

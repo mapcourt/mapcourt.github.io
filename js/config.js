@@ -5,7 +5,7 @@
 const CARTO_KEY='';
 
 /* Куда ведёт ссылка из письма «Сбросить пароль».
-   Для проверки на компьютере: http://localhost:8080/
-   После публикации сайта замените на его адрес. Этот же адрес добавьте в Supabase:
+   Сейчас здесь адрес опубликованного сайта. Для проверки на компьютере можно временно
+   поставить http://localhost:8080/. Этот же адрес должен быть в Supabase:
    Authentication → URL Configuration (Site URL и Redirect URLs). */
 const AUTH_REDIRECT_URL='https://mapcourt.github.io/';

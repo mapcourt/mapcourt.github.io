@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>MapCourt</title>
+<meta name="description" content="MapCourt: найди площадку, собери игру, играй.">
+<meta name="apple-mobile-web-app-title" content="MapCourt">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/montserrat-800-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,17 +21,18 @@
 </head>
 <body>
 
-<div id="loadingOverlay" class="loading-overlay"><div class="spinner"></div><span>Загрузка…</span></div>
+<div id="loadingOverlay" class="loading-overlay"><img class="splash-pin" src="img/logo-pin.webp" alt="" width="110" height="127"><div class="wordmark wm-md">Map<span>Court</span></div><div class="spinner" role="status" aria-label="Загрузка"></div></div>
 
 <!-- ===== ВХОД ===== -->
 <div id="authOverlay" class="auth-overlay hidden">
 <div class="auth-hero">
-<div class="auth-logo"><svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M15 15h34L21 45h28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 55h26" stroke="#4da3ff" stroke-width="5" stroke-linecap="round"/></svg><h1>MapCourt</h1></div>
+<img class="auth-pin" src="img/logo-pin.webp" alt="MapCourt" width="170" height="196">
+<h1 class="wordmark wm-xl">Map<span>Court</span></h1>
 <p class="auth-slogan">Найди. Собери. Играй.</p>
 </div>
 <div class="auth-cta" id="authCta">
-<button class="btn btn-primary btn-lg" onclick="openAuthSheet('register')">Начать</button>
-<button class="btn btn-ghost btn-lg" onclick="openAuthSheet('login')">Войти</button>
+<button class="btn btn-primary btn-lg" onclick="openAuthSheet('register')">Создать аккаунт</button>
+<button class="btn btn-outline btn-lg" onclick="openAuthSheet('login')">Войти</button>
 </div>
 <div class="auth-sheet" id="authSheet" role="dialog" aria-modal="true" aria-label="Вход и регистрация">
 <div class="auth-sheet-head"><button class="icon-btn" onclick="closeAuthSheet()" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -214,12 +223,13 @@
 
 <!-- ===== «ТЫ ЗДЕСЬ!» ===== -->
 <div class="success" id="checkinSuccess" aria-hidden="true" role="dialog" aria-label="Отметка создана">
+<div class="success-brand"><img src="img/logo-pin.webp" alt="" width="30" height="35"><span class="wordmark wm-sm">Map<span>Court</span></span></div>
 <div class="success-center">
 <div class="success-check"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" class="check-path"/></svg></div>
 <h2 class="success-title">Ты здесь!</h2>
 <div class="success-plate"><div class="success-venue" id="successVenue"></div><div class="success-text">Твой статус активен на 4 часа</div></div>
 </div>
-<div class="success-cta"><button class="btn btn-white btn-lg" onclick="closeCheckinSuccess()">Отлично!</button></div>
+<div class="success-cta"><button class="btn btn-primary btn-lg" onclick="closeCheckinSuccess()">Отлично!</button></div>
 </div>
 
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>

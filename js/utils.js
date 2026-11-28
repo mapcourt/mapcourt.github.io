@@ -62,8 +62,9 @@ const AV_COLORS=['#c2410c','#2563eb','#15803d','#7c3aed','#0369a1','#be185d','#b
 function avColor(id){let h=0;const s=String(id||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AV_COLORS[h%AV_COLORS.length]}
 function avatarHtml(u,size,extra){
   size=size||44;
-  const ok=u&&u.avatar&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u.avatar);
-  return '<span class="av '+(extra||'')+'" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.36)+'px;background:'+(ok?'#e2e8f0':avColor(u&&u.id))+'">'+(ok?'<img src="'+u.avatar+'" alt="" decoding="async">':escapeHtml(initials(u)))+'</span>';
+  if(u&&u.id&&u.avatar===undefined)_avWanted(u);   /* фото ещё не загружено: возьмём из памяти устройства или подтянем */
+  const ok=u&&u.avatar&&AV_OK.test(u.avatar);
+  return '<span class="av '+(extra||'')+'"'+((u&&u.id&&u.avatar===undefined)?' data-av="'+escapeHtml(u.id)+'"':'')+' style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.36)+'px;background:'+(ok?'#e2e8f0':avColor(u&&u.id))+'">'+(ok?'<img src="'+u.avatar+'" alt="" decoding="async">':escapeHtml(initials(u)))+'</span>';
 }
 function fmtClock(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function fmtDayShort(ms){
@@ -80,6 +81,54 @@ function cleanExpired(){const n=Date.now();const f=CHECKINS.filter(x=>(n-x.time)
 function getCheckedIn(k){return cleanExpired().filter(c=>c.coorKey===k)}
 /* Колонки профиля, которые приложение читает. Почта других людей не запрашивается и в базе закрыта. */
 const PROFILE_COLS='id,name,surname,sports,avatar_url,favorites,last_seen,created_at';
+/* список людей грузим БЕЗ фото (оно тяжёлое), фото подтягиваем только тем, кого реально показываем */
+const PROFILE_COLS_LITE='id,name,surname,sports,favorites,last_seen,created_at';
+const AV_CACHE_KEY='mc_av_v1',AV_TTL=2*3600*1000;   /* фото других людей помним на устройстве 2 часа */
+let _avMem=null,_avTimer=null;const _avQueue=new Set(),_avBusy=new Set();
+function _avCache(){
+  if(_avMem)return _avMem;
+  try{_avMem=JSON.parse(localStorage.getItem(AV_CACHE_KEY)||'{}')||{}}catch(e){_avMem={}}
+  return _avMem;
+}
+function _avSave(){
+  const c=_avCache(),ks=Object.keys(c);
+  if(ks.length>150){ks.sort((a,b)=>c[a].t-c[b].t).slice(0,ks.length-100).forEach(k=>delete c[k])}
+  try{localStorage.setItem(AV_CACHE_KEY,JSON.stringify(c))}catch(e){try{localStorage.removeItem(AV_CACHE_KEY)}catch(_){}}
+}
+const AV_OK=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+function _avWanted(u){
+  const c=_avCache()[u.id];
+  if(c&&Date.now()-c.t<AV_TTL){u.avatar=c.a;return}   /* свежее фото уже есть на устройстве */
+  _avQueue.add(u.id);
+  if(!_avTimer)_avTimer=setTimeout(_avFlush,150);
+}
+function _avPaint(n,a){
+  if(a&&AV_OK.test(a)){n.style.background='#e2e8f0';n.innerHTML='<img src="'+a+'" alt="" decoding="async">'}
+  n.removeAttribute('data-av');
+}
+async function _avFlush(){
+  _avTimer=null;
+  const ids=[..._avQueue].filter(id=>!_avBusy.has(id));_avQueue.clear();
+  if(!ids.length||typeof sb==='undefined')return;
+  ids.forEach(id=>_avBusy.add(id));
+  try{
+    for(let i=0;i<ids.length;i+=20){
+      const chunk=ids.slice(i,i+20);
+      const{data,error}=await sb.from('profiles').select('id,avatar_url').in('id',chunk);
+      if(error)continue;
+      const got=new Map((data||[]).map(r=>[r.id,r.avatar_url||null]));
+      chunk.forEach(id=>{
+        const a=got.has(id)?got.get(id):null;
+        _avCache()[id]={a,t:Date.now()};
+        const u=typeof USERS!=='undefined'?USERS.find(x=>x.id===id):null;
+        if(u)u.avatar=a;
+        document.querySelectorAll('[data-av="'+id+'"]').forEach(n=>_avPaint(n,a));
+      });
+    }
+    _avSave();
+  }catch(e){/* фото подтянется при следующем показе */}
+  finally{ids.forEach(id=>_avBusy.delete(id))}
+}
 function sportsText(arr){const n={basketball:'Баскетбол',football:'Футбол',workout:'Воркаут',other:'Другое'};return(arr||[]).map(x=>n[x]||x).join(' · ')}
 function coorKey(c){return c[0].toFixed(4)+'_'+c[1].toFixed(4)}
 function toast(msg,type){

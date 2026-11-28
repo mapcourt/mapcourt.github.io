@@ -119,13 +119,21 @@ function renderChatMessages(force){
   box.innerHTML=html;
   if(atBottom||force||msgs.length<=1||msgs[msgs.length-1].state==='sending')box.scrollTop=box.scrollHeight;
 }
+let _chatSyncId=null,_chatSyncTs=null;   /* с кем и до какого времени переписка уже загружена */
 async function refreshChat(force){
   if(!chatWithId||!currentUser)return;
   const id=chatWithId;
   return dedupe(force?'chat'+Date.now():'chat',async()=>{
-    const[{data,error}]=await Promise.all([sb.from('messages').select('*').or('and(from_user.eq.'+currentUser.id+',to_user.eq.'+id+'),and(from_user.eq.'+id+',to_user.eq.'+currentUser.id+')').order('created_at',{ascending:true}),refreshChatRequests()]);
+    /* первый раз грузим всю переписку, дальше только новое (с запасом 5 секунд, дубли отсекаем по id) */
+    const inc=_chatSyncId===id&&MESSAGES.length>0&&!!_chatSyncTs;
+    let q=sb.from('messages').select('*').or('and(from_user.eq.'+currentUser.id+',to_user.eq.'+id+'),and(from_user.eq.'+id+',to_user.eq.'+currentUser.id+')');
+    if(inc)q=q.gt('created_at',new Date(Date.parse(_chatSyncTs)-5000).toISOString());
+    const[{data,error}]=await Promise.all([q.order('created_at',{ascending:true}),refreshChatRequests()]);
     if(chatWithId!==id||error)return;   /* пока грузили, чат закрыли или открыли другой */
-    MESSAGES=(data||[]).map(m=>({id:m.id,from:m.from_user,to:m.to_user,text:m.text,time:new Date(m.created_at).getTime()}));
+    const rows=data||[],map=m=>({id:m.id,from:m.from_user,to:m.to_user,text:m.text,time:new Date(m.created_at).getTime()});
+    if(inc){const have=new Set(MESSAGES.map(m=>m.id));rows.forEach(m=>{if(!have.has(m.id))MESSAGES.push(map(m))})}
+    else MESSAGES=rows.map(map);
+    _chatSyncId=id;if(rows.length)_chatSyncTs=rows[rows.length-1].created_at;
     const f=USERS.find(u=>u.id===id);if(f)setChatHeader(f);
     renderChatMessages();
     updateChatComposer();

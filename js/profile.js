@@ -32,7 +32,8 @@ function renderProfile(){
     '<div class="group">'+
       profRow('gear','Настройки','','toggleSettingsPanel()')+
       profRow('chat','Поддержка','','openSupport()')+
-    '</div>';
+    '</div>'+
+    '<div class="profile-brand"><img src="img/logo-pin.webp" alt="" width="44" height="51"><span class="wordmark wm-sm">Map<span>Court</span></span><span>Найди. Собери. Играй.</span></div>';
 }
 
 function goMyGames(){navTo('games');setGamesScope('mine')}
