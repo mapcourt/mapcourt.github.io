@@ -151,6 +151,7 @@ async function enterApp(u){
   updateFavBadge();updateReqBadge();
   navTo('map');
   startHeartbeat();
+  if(typeof openPendingLink==='function')setTimeout(openPendingLink,350);
 }
 function renderProfileBar(){
   if(!currentUser)return;

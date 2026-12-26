@@ -1,11 +1,13 @@
 /* ========== state.js — global variables & data ========== */
 
+const APP_VERSION='2026.12.09-1';   /* то же значение, что VERSION в sw.js */
+
 let USERS=[],CHECKINS=[],FRIEND_REQUESTS=[],CHAT_REQUESTS=[],GAME_POSTS=[],GAME_RESPONSES=[],gamesSig='',MESSAGES=[],currentUser=null,chatWithId=null,heartbeatTimer=null,chatPollTimer=null;
 const ONLINE_WINDOW=60000; // considered "online" if seen within the last 60s
 
 let map,mapInitDone=false,userMarker=null,currentCoor=null,currentCoorKey='',currentCat='basketball',currentVideoId='';
 /* Фильтры карты: виды спорта (можно несколько), расстояние, только бесплатные, только где сейчас кто-то есть */
-const FILTER={cats:new Set(['basketball']),dist:0,free:false,now:false};
+const FILTER={cats:new Set(['basketball']),dist:0,free:false,now:false,open:false,light:false};
 let selectedKey='';   /* площадка, чья карточка открыта */
 const catColors={all:{accent:'#38bdf8'},basketball:{accent:'#f26a1b'},football:{accent:'#1fa85a'},workout:{accent:'#e5484d'}};
 

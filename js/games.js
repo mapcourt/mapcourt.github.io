@@ -67,9 +67,10 @@ function renderGames(){
       return mine?'<button class="game-player" onclick="openChat(\''+r.userId+'\')">'+nm+'</button>':'<span class="game-player">'+nm+'</span>';
     }).join('');
     let actions='';
-    if(mine)actions='<button class="game-btn danger" onclick="cancelGame(\''+g.id+'\')">Отменить игру</button>';
-    else if(joined)actions='<button class="game-btn ok" onclick="leaveGame(\''+g.id+'\')">'+ic('check',16,2.4)+'Вы идёте</button><button class="game-btn" onclick="openChat(\''+g.userId+'\')">'+ic('chat',16)+'Написать автору</button>';
-    else actions=left>0?'<button class="game-btn primary" onclick="joinGame(\''+g.id+'\')">Откликнуться</button>':'<button class="game-btn" disabled>Мест нет</button>';
+    const shareBtn='<button class="game-btn" onclick="shareGame(\''+g.id+'\')">'+ic('share',16)+'Позвать друзей</button>';
+    if(mine)actions=shareBtn+'<button class="game-btn danger" onclick="cancelGame(\''+g.id+'\')">Отменить игру</button>';
+    else if(joined)actions='<button class="game-btn ok" onclick="leaveGame(\''+g.id+'\')">'+ic('check',16,2.4)+'Вы идёте</button><button class="game-btn" onclick="openChat(\''+g.userId+'\')">'+ic('chat',16)+'Написать автору</button>'+shareBtn;
+    else actions=(left>0?'<button class="game-btn primary" onclick="joinGame(\''+g.id+'\')">Откликнуться</button>':'<button class="game-btn" disabled>Мест нет</button>')+'<button class="game-btn" onclick="shareGame(\''+g.id+'\')" aria-label="Поделиться игрой">'+ic('share',16)+'</button>';
     return'<div class="game-item"><div class="game-top"><span class="game-time">'+fmtGameTime(g.startsAt)+'</span><span class="game-left">'+(left>0?'нужно ещё '+left:'набрано')+'</span></div>'+
       '<div class="game-author">'+(mine?'Вы зовёте игроков':escapeHtml(userNameById(g.userId))+' зовёт игроков')+'</div>'+
       (g.note?'<div class="game-note">'+escapeHtml(g.note)+'</div>':'')+

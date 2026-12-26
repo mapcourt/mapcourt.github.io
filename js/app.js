@@ -29,3 +29,13 @@ async function checkServer(){
   catch(e){return false}
   finally{clearTimeout(t)}
 }
+
+/* Быстрый запуск: кеш оболочки приложения. Только на опубликованном сайте (https):
+   локально (localhost) и в Android-приложении он не нужен и мешал бы проверке. Для теста: ?sw=1 */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(location.protocol!=='https:'&&!(local&&/[?&]sw=1/.test(location.search)))return;
+  if(local&&!/[?&]sw=1/.test(location.search))return;
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+})();

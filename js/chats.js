@@ -16,6 +16,7 @@ function loadConversations(){
 let _convLoaded=false;
 function onChatsShow(){
   renderChatList();
+  if(typeof onGroupsHook==='function')onGroupsHook();
   loadConversations().then(()=>{_convLoaded=true;if(document.getElementById('chatsPage').classList.contains('show'))renderChatList()});
 }
 function convTime(ms){const d=new Date(ms);return fmtDayShort(ms)==='Сегодня'?fmtClock(ms):fmtDayShort(ms)}

@@ -449,8 +449,8 @@ button.game-player{cursor:pointer}
 .msg-bubble .retry{color:var(--danger);font-weight:700}
 .msg-spin{width:11px;height:11px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
 .chat-input-row{display:flex;gap:8px;padding:10px 12px calc(10px + var(--safe-b));background:#fff;border-top:1px solid var(--line);flex:none}
-#chatInput{flex:1;min-width:0;height:46px;border-radius:23px;border:1.5px solid var(--line);background:var(--bg2);padding:0 18px;font-size:16px;outline:none;transition:border-color .2s,background-color .2s}
-#chatInput:focus{border-color:var(--blue);background:#fff}
+#chatInput,#grpInput{flex:1;min-width:0;height:46px;border-radius:23px;border:1.5px solid var(--line);background:var(--bg2);padding:0 18px;font-size:16px;outline:none;transition:border-color .2s,background-color .2s}
+#chatInput:focus,#grpInput:focus{border-color:var(--blue);background:#fff}
 #chatInput:disabled{opacity:.6}
 .send-btn{width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;transition:transform .15s var(--ease),opacity .2s}
 .send-btn:active{transform:scale(.9)}
@@ -515,3 +515,52 @@ button.game-player{cursor:pointer}
 .splash-pin{width:110px;height:auto}
 .profile-brand{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 0 12px;color:var(--faint);font-size:13px;text-align:center}
 .profile-brand img{width:44px;height:auto;opacity:.95}
+
+/* ---------- «На главный экран» ---------- */
+.install-pill{position:fixed;left:12px;top:calc(122px + var(--safe-t));z-index:1009;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh2);animation:fadeUp .5s .4s var(--ease) both}
+.install-pill[hidden]{display:none}
+.ip-main{display:flex;align-items:center;gap:7px;padding:9px 6px 9px 14px;font-size:13px;font-weight:600;color:var(--blue-d)}
+.ip-x{display:grid;place-items:center;width:30px;height:30px;margin-right:5px;border-radius:50%;color:var(--faint)}
+.install-steps{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:12px}
+.install-steps li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.35}
+.install-steps b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue-d);display:grid;place-items:center;font-size:14px}
+.inline-ic{display:inline-flex;vertical-align:-4px;color:var(--blue-d)}
+.action-row{grid-template-columns:1fr 1fr 46px}
+.action-btn.icon{padding:0}
+
+/* ---------- группы ---------- */
+.grp-av{display:inline-grid;place-items:center;flex:none;border-radius:50%;color:#fff;font-weight:800;letter-spacing:-.02em}
+.grp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 14px}
+.grp-row{align-items:center;gap:12px}
+.grp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.grp-sub{font-size:13px;color:var(--muted)}
+.grp-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grp-top-row{align-items:center;gap:10px}
+.grp-rank{flex:none;width:22px;text-align:center;font-weight:800;color:var(--faint)}
+.grp-chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.grp-chat.app-hidden{display:none}
+.grp-tabs{margin-top:12px}
+.grp-new-game{width:100%;margin:2px 0 14px}
+.grp-section{font-size:13px;font-weight:700;color:var(--muted);margin:14px 4px 8px;text-transform:none}
+.grp-tag{align-self:flex-start;font-size:11px;font-weight:700;color:var(--blue-d);background:var(--blue-soft);border-radius:8px;padding:1px 7px}
+.grp-mem .gc-btn,.grp-top-row .gc-btn,.list-row .gc-btn{flex:none;padding:7px 10px;font-size:13px}
+.msg-name{font-size:12px;font-weight:700;color:var(--blue-d);margin-bottom:2px}
+.grp-about{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh1)}
+.grp-desc-full{margin:0 0 12px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.grp-desc-full.muted,.muted{color:var(--faint)}
+.grp-facts{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--muted)}
+.grp-facts span{display:flex;align-items:center;gap:8px}
+.grp-invite{display:flex;flex-direction:column;gap:10px}
+.grp-invite-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-invite{width:100%;max-width:340px;margin-top:16px;padding:14px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh2);text-align:left;color:var(--text)}
+.auth-invite[hidden]{display:none}
+.ai-top{display:flex;align-items:center;gap:12px}
+.ai-kicker{font-size:12px;color:var(--muted)}
+.ai-title{font-size:17px;font-weight:800;line-height:1.2}
+.ai-desc{margin-top:8px;font-size:14px;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ai-sub{margin-top:8px;font-size:13px;color:var(--muted)}
+.ai-safe{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.35}
+.inv-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0}
+.inv-name{font-size:20px;font-weight:800}
+.inv-sub{font-size:13px;color:var(--muted)}
+.inv-desc{font-size:14px;margin-top:4px;max-width:320px}

@@ -30,10 +30,11 @@ function renderProfile(){
       profRow('users','Друзья и заявки',rq?'<span class="lr-badge">'+rq+'</span>':(frN||''),'toggleFriendsPanel()')+
     '</div>'+
     '<div class="group">'+
+      (typeof canInstall==='function'&&canInstall()?profRow('install','Добавить на главный экран','','installApp()'):'')+
       profRow('gear','Настройки','','toggleSettingsPanel()')+
       profRow('chat','Поддержка','','openSupport()')+
     '</div>'+
-    '<div class="profile-brand"><img src="img/logo-pin.webp" alt="" width="44" height="51"><span class="wordmark wm-sm">Map<span>Court</span></span><span>Найди. Собери. Играй.</span></div>';
+    '<div class="profile-brand"><img src="img/logo-pin.webp" alt="" width="44" height="51"><span class="wordmark wm-sm">Map<span>Court</span></span><span>Найди. Собери. Играй.</span><span style="font-size:11px;opacity:.7">Версия '+APP_VERSION+'</span></div>';
 }
 
 function goMyGames(){navTo('games');setGamesScope('mine')}

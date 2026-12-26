@@ -29,6 +29,7 @@
 <img class="auth-pin" src="img/logo-pin.webp" alt="MapCourt" width="170" height="196">
 <h1 class="wordmark wm-xl">Map<span>Court</span></h1>
 <p class="auth-slogan">Найди. Собери. Играй.</p>
+<div class="auth-invite" id="authInvite" hidden></div>
 </div>
 <div class="auth-cta" id="authCta">
 <button class="btn btn-primary btn-lg" onclick="openAuthSheet('register')">Создать аккаунт</button>
@@ -111,7 +112,7 @@
 <button id="checkinToggle" class="checkin-btn" onclick="toggleCheckin()" style="display:none"></button>
 <div class="hint" id="checkinHint">Отметка действует 4 часа: другие игроки увидят, что вы на площадке</div>
 <div id="checkedInList" class="checked-in-users"></div>
-<div class="action-row"><button class="action-btn primary" id="routeBtn" onclick="openRoute()"></button><button class="action-btn secondary" onclick="copyCoords(event)"></button></div>
+<div class="action-row"><button class="action-btn primary" id="routeBtn" onclick="openRoute()"></button><button class="action-btn secondary" onclick="copyCoords(event)"></button><button class="action-btn secondary icon" onclick="shareVenue()" aria-label="Поделиться площадкой"><span data-ic="share" data-size="20"></span></button></div>
 <div class="games-box" id="gamesBox">
 <div class="games-head"><span class="games-title" id="gamesTitle"></span><button class="games-add-btn" id="gamesAddBtn" onclick="openGameForm()"></button></div>
 <div class="game-form" id="gameForm">
@@ -148,7 +149,9 @@
 
 <section class="page" id="chatsPage" aria-label="Чаты">
 <header class="page-head"><h1>Чаты</h1><button class="round-btn" onclick="toggleFriendsPanel()" aria-label="Друзья"><span data-ic="users" data-size="22"></span></button></header>
+<div class="seg page-seg" id="chatsSeg"><button class="ftab active" data-v="chats" onclick="switchChatsView('chats')">Личные</button><button class="ftab" data-v="groups" onclick="switchChatsView('groups')">Группы<span class="ftab-badge" id="grpSegBadge" style="display:none">0</span></button></div>
 <div class="page-body" id="chatsList"></div>
+<div class="page-body app-hidden" id="groupsList"></div>
 </section>
 
 <section class="page" id="profilePage" aria-label="Профиль">
@@ -200,6 +203,56 @@
 <div class="chat-input-row"><input type="text" id="chatInput" placeholder="Написать сообщение" aria-label="Сообщение" onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="send-btn" id="chatSendBtn" onclick="sendChatMessage()" aria-label="Отправить"><span data-ic="send" data-size="20"></span></button></div>
 </section>
 
+<section class="sub chat-overlay" id="groupPage" aria-label="Группа">
+<header class="chat-head">
+<button class="round-btn" onclick="closeGroup()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button>
+<div id="grpAv"></div>
+<div class="chat-who"><div class="chat-name" id="grpName">—</div><div class="chat-status" id="grpSub">—</div></div>
+<button class="round-btn" onclick="shareGroup()" aria-label="Пригласить"><span data-ic="share" data-size="20"></span></button>
+</header>
+<div class="seg page-seg grp-tabs" id="grpTabs">
+<button class="ftab active" data-t="games" onclick="setGroupTab('games')">Игры</button>
+<button class="ftab" data-t="chat" onclick="setGroupTab('chat')">Чат</button>
+<button class="ftab" data-t="members" onclick="setGroupTab('members')">Люди<span class="ftab-badge" id="grpReqTabBadge" style="display:none">0</span></button>
+<button class="ftab" data-t="about" onclick="setGroupTab('about')">О группе</button>
+</div>
+<div class="page-body" id="grpPaneGames"></div>
+<div class="grp-chat app-hidden" id="grpPaneChat"><div class="chat-messages" id="grpMessages"></div><div class="chat-input-row"><input type="text" id="grpInput" maxlength="2000" placeholder="Написать в группу" aria-label="Сообщение в группу" onkeydown="if(event.key==='Enter')sendGroupMessage()"><button class="send-btn" id="grpSendBtn" onclick="sendGroupMessage()" aria-label="Отправить"><span data-ic="send" data-size="20"></span></button></div></div>
+<div class="page-body app-hidden" id="grpPaneMembers"></div>
+<div class="page-body app-hidden" id="grpPaneAbout"></div>
+</section>
+
+<section class="sub" id="groupsTop" aria-label="Рейтинг групп"><header class="page-head"><button class="round-btn" onclick="closeGroupsTop()" aria-label="Назад"><span data-ic="back" data-size="22"></span></button><h1>Рейтинг групп</h1></header><div class="page-body" id="groupsTopList"></div></section>
+
+<div class="modal" id="grpCreateModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeGroupCreate()"></div>
+<div class="modal-sheet" role="dialog" aria-label="Новая группа"><div class="grabber"></div>
+<div class="modal-head"><h2>Новая группа</h2><button class="round-btn sm" onclick="closeGroupCreate()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<div class="field"><label for="gcName">Название</label><input type="text" id="gcName" maxlength="60" placeholder="Например: Баскет на Немиге"></div>
+<div class="field"><label for="gcDesc">Описание</label><textarea id="gcDesc" class="input" maxlength="500" placeholder="О чём группа, когда обычно играете"></textarea></div>
+<label class="switch-row"><span>Вступление по заявке</span><input type="checkbox" id="gcRequest" checked><i class="switch"></i></label>
+<div class="f-hint">Если выключить, вступить сможет любой по ссылке.</div>
+<label class="switch-row"><span>Показывать в рейтинге групп</span><input type="checkbox" id="gcListed" checked><i class="switch"></i></label>
+<div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="closeGroupCreate()">Отмена</button><button class="btn btn-primary btn-lg" id="gcSubmit" onclick="submitGroupCreate()">Создать</button></div>
+</div></div>
+
+<div class="modal" id="grpGameModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeGroupGame()"></div>
+<div class="modal-sheet" role="dialog" aria-label="Игра для группы"><div class="grabber"></div>
+<div class="modal-head"><h2>Игра для группы</h2><button class="round-btn sm" onclick="closeGroupGame()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<div class="game-form-row"><select id="ggVenue" class="input" aria-label="Площадка"></select></div>
+<div class="game-form-row" style="margin-top:10px"><select id="ggDay" class="input" aria-label="День"></select><input type="time" id="ggTime" class="input" aria-label="Время"></div>
+<div class="game-form-row" style="margin-top:10px"><select id="ggNeed" class="input" aria-label="Сколько игроков нужно"><option value="1">Нужен 1 игрок</option><option value="2" selected>Нужно 2 игрока</option><option value="3">Нужно 3 игрока</option><option value="4">Нужно 4 игрока</option><option value="5">Нужно 5 игроков</option><option value="6">Нужно 6 игроков</option><option value="8">Нужно 8 игроков</option><option value="10">Нужно 10 игроков</option></select></div>
+<input type="text" id="ggNote" class="input" maxlength="200" style="margin-top:10px" placeholder="Комментарий (например: играем 3×3, нужен мяч)">
+<div class="f-hint">Игру увидят только участники группы.</div>
+<div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="closeGroupGame()">Отмена</button><button class="btn btn-primary btn-lg" id="ggSubmit" onclick="submitGroupGame()">Создать</button></div>
+</div></div>
+
+<div class="modal" id="grpInviteModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeGroupInvite()"></div>
+<div class="modal-sheet" role="dialog" aria-label="Приглашение в группу"><div class="grabber"></div>
+<div class="modal-head"><h2>Приглашение в группу</h2><button class="round-btn sm" onclick="closeGroupInvite()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<div id="grpInviteBody"></div>
+<div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="closeGroupInvite()">Не сейчас</button><button class="btn btn-primary btn-lg" id="grpInviteBtn" onclick="acceptGroupInvite()">Вступить</button></div>
+</div></div>
+
 <!-- ===== ШТОРКИ ===== -->
 <div class="modal" id="filtersModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeFilters()"></div>
 <div class="modal-sheet" role="dialog" aria-label="Фильтры"><div class="grabber"></div>
@@ -210,6 +263,9 @@
 <div class="chips-row wrap" id="fDist"><button class="pill" data-d="1" onclick="setFDist(1)">1 км</button><button class="pill" data-d="3" onclick="setFDist(3)">3 км</button><button class="pill" data-d="5" onclick="setFDist(5)">5 км</button><button class="pill" data-d="10" onclick="setFDist(10)">10 км</button></div>
 <div class="f-hint" id="fDistHint"></div>
 <label class="switch-row"><span>Только бесплатные</span><input type="checkbox" id="fFree" onchange="setFBool('free',this.checked)"><i class="switch"></i></label>
+<label class="switch-row"><span>Открыто сейчас</span><input type="checkbox" id="fOpen" onchange="setFBool('open',this.checked)"><i class="switch"></i></label>
+<div class="f-hint" id="fOpenHint"></div>
+<label class="switch-row"><span>С освещением</span><input type="checkbox" id="fLight" onchange="setFBool('light',this.checked)"><i class="switch"></i></label>
 <label class="switch-row"><span>Сейчас на площадке есть люди</span><input type="checkbox" id="fNow" onchange="setFBool('now',this.checked)"><i class="switch"></i></label>
 <div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="resetFilters()">Сбросить</button><button class="btn btn-primary btn-lg" id="fApply" onclick="closeFilters()">Применить</button></div>
 </div></div>
@@ -231,6 +287,20 @@
 </div>
 <div class="success-cta"><button class="btn btn-primary btn-lg" onclick="closeCheckinSuccess()">Отлично!</button></div>
 </div>
+
+<div class="install-pill" id="installPill" hidden><button class="ip-main" onclick="installApp()"><span data-ic="install" data-size="18"></span>На главный экран</button><button class="ip-x" onclick="dismissInstall()" aria-label="Скрыть"><span data-ic="x" data-size="14"></span></button></div>
+
+<div class="modal" id="installModal" aria-hidden="true"><div class="modal-backdrop" onclick="closeInstall()"></div>
+<div class="modal-sheet" role="dialog" aria-label="Добавить на главный экран"><div class="grabber"></div>
+<div class="modal-head"><h2>На главный экран</h2><button class="round-btn sm" onclick="closeInstall()" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div>
+<ol class="install-steps">
+<li><b>1</b><span>Откройте сайт в <strong>Safari</strong> и нажмите <strong>«Поделиться»</strong> <span class="inline-ic" data-ic="share" data-size="18"></span> внизу экрана</span></li>
+<li><b>2</b><span>Выберите <strong>«На экран “Домой”»</strong></span></li>
+<li><b>3</b><span>Нажмите <strong>«Добавить»</strong></span></li>
+</ol>
+<div class="f-hint">Так MapCourt откроется как приложение: без адресной строки и быстрее.</div>
+<div class="modal-actions"><button class="btn btn-soft btn-lg" onclick="installDone()">Уже добавил</button><button class="btn btn-primary btn-lg" onclick="closeInstall()">Понятно</button></div>
+</div></div>
 
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
@@ -254,6 +324,9 @@
 <script src="js/games.js"></script>
 <script src="js/gamespage.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/share.js"></script>
+<script src="js/install.js"></script>
+<script src="js/groups.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/routing.js"></script>
 <script src="js/app.js"></script>

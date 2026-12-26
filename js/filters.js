@@ -1,15 +1,32 @@
 /* ========== filters.js — фильтры карты ========== */
 
 function isFree(p){return /бесплат/i.test(p.price||'')}
+/* «Открыто сейчас»: true / false, а если часы не указаны или непонятны — null (неизвестно) */
+function isOpenNow(p,at){
+  const h=(p.hours||'').trim();
+  if(!h||/^[—–-]+$/.test(h))return null;
+  if(/круглосуточ|24\s*\/\s*7|24\s*ч/i.test(h))return true;
+  const d=at||new Date(),cur=d.getHours()*60+d.getMinutes(),re=/(\d{1,2})[:.](\d{2})\s*[–—-]\s*(\d{1,2})[:.](\d{2})/g;
+  let m,any=false;
+  while((m=re.exec(h))){
+    any=true;const a=+m[1]*60+ +m[2],b=+m[3]*60+ +m[4];
+    if(a===b)return true;
+    if(b>a?(cur>=a&&cur<b):(cur>=a||cur<b))return true;     /* b<a: работает через полночь */
+  }
+  return any?false:null;
+}
+function hasLight(p){const l=(p.light||'').trim();return !!l&&!/^[—–-]+$/.test(l)&&!/^нет/i.test(l)}
 function passesFilter(p){
   if(p.key===selectedKey)return true;                      /* открытая площадка всегда видна */
   if(!FILTER.cats.has(p.cat))return false;
   if(FILTER.free&&!isFree(p))return false;
   if(FILTER.now&&getCheckedIn(p.key).length===0)return false;
+  if(FILTER.open&&isOpenNow(p)!==true)return false;
+  if(FILTER.light&&!hasLight(p))return false;
   if(FILTER.dist&&userLatLng&&distanceMeters(userLatLng,p.coor)>FILTER.dist*1000)return false;
   return true;
 }
-function extraFilterActive(){return !!(FILTER.dist||FILTER.free||FILTER.now||FILTER.cats.size>1)}
+function extraFilterActive(){return !!(FILTER.dist||FILTER.free||FILTER.now||FILTER.open||FILTER.light||FILTER.cats.size>1)}
 
 function updateFilterCounts(){
   document.querySelectorAll('[data-count]').forEach(el=>{const c=el.dataset.count;el.textContent=data.filter(p=>p.cat===c).length});
@@ -49,6 +66,10 @@ function renderFilters(){
   document.querySelectorAll('#fDist .pill').forEach(b=>b.classList.toggle('active',+b.dataset.d===FILTER.dist));
   document.getElementById('fFree').checked=FILTER.free;
   document.getElementById('fNow').checked=FILTER.now;
+  document.getElementById('fOpen').checked=FILTER.open;
+  document.getElementById('fLight').checked=FILTER.light;
+  const known=data.filter(p=>isOpenNow(p)!==null).length;
+  document.getElementById('fOpenHint').textContent=known<data.length?'Часы работы указаны у '+known+' из '+data.length+' площадок. Остальные в этом фильтре не показываются.':'';
   renderFDistHint();updateFApply();
 }
 function renderFDistHint(){
@@ -67,7 +88,7 @@ function setFDist(k){
 }
 function setFBool(k,v){FILTER[k]=v;applyFilters()}
 function resetFilters(){
-  FILTER.cats=new Set([defaultCategory()]);FILTER.dist=0;FILTER.free=false;FILTER.now=false;
+  FILTER.cats=new Set([defaultCategory()]);FILTER.dist=0;FILTER.free=false;FILTER.now=false;FILTER.open=false;FILTER.light=false;
   renderFilters();applyFilters();
 }
 function updateFApply(){

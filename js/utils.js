@@ -47,6 +47,8 @@ const ICONS={
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  eyeoff:'<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.9A17 17 0 002 12s3.6 7 10 7c1.6 0 3.1-.4 4.4-1M9.9 9.9a3 3 0 004.2 4.2"/>'
 };
+ICONS.share='<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>';
+ICONS.install='<rect x="4" y="3" width="16" height="18" rx="4"/><path d="M12 8v6M9 11.5l3 3 3-3"/>';
 function ic(name,size,w){size=size||20;return '<svg class="ic" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'}
 const SPORT={basketball:{name:'Баскетбол',icon:'bb',color:'#f26a1b',soft:'#fff0e6',ink:'#b84a0a'},football:{name:'Футбол',icon:'fb',color:'#1fa85a',soft:'#e6f7ee',ink:'#13703b'},workout:{name:'Воркаут',icon:'wo',color:'#e5484d',soft:'#fdecec',ink:'#a8242a'}};
 function sportIcon(cat,size,w){return ic((SPORT[cat]||SPORT.basketball).icon,size,w)}
