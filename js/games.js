@@ -57,7 +57,7 @@ function renderGames(){
   if(!box)return;
   if(!currentUser||!currentCoorKey){box.innerHTML='';return}
   const list=gamesForVenue(currentCoorKey);
-  document.getElementById('gamesCount').textContent=list.length?list.length:'';
+  const gc=document.getElementById('gamesCount');if(gc)gc.textContent=list.length?list.length:'';
   if(!list.length){box.innerHTML='<div class="games-empty">Пока никто не ищет игроков. Позовите первым!</div>';return}
   box.innerHTML=list.map(g=>{
     const rs=gameResponses(g.id),left=Math.max(0,g.need-rs.length);

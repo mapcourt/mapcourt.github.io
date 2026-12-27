@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>MapCourt</title>
 <meta name="description" content="MapCourt: найди площадку, собери игру, играй.">
@@ -48,7 +48,7 @@
 <div class="field"><label for="regName">Имя</label><input type="text" id="regName" placeholder="Как вас зовут" autocomplete="given-name"></div>
 <div class="field"><label for="regSurname">Фамилия</label><input type="text" id="regSurname" placeholder="Ваша фамилия" autocomplete="family-name"></div>
 <div class="field"><label for="regEmail">Email</label><input type="email" id="regEmail" placeholder="email@example.com" autocomplete="username"></div>
-<div class="field"><label for="regPassword">Пароль</label><div class="pwd-wrap"><input type="password" id="regPassword" placeholder="Минимум 4 символа" autocomplete="new-password"><button type="button" class="pwd-toggle" onclick="togglePwd('regPassword',this)" aria-label="Показать пароль"><span class="pwd-ic"></span></button></div></div>
+<div class="field"><label for="regPassword">Пароль</label><div class="pwd-wrap"><input type="password" id="regPassword" placeholder="Минимум 6 символов" autocomplete="new-password"><button type="button" class="pwd-toggle" onclick="togglePwd('regPassword',this)" aria-label="Показать пароль"><span class="pwd-ic"></span></button></div></div>
 <div class="field"><label>Виды спорта</label><div class="sports-check-group" id="regSportsGroup">
 <label class="sport-check"><input type="checkbox" value="basketball" onchange="updateSportCheckStyle(this)"> Баскетбол</label>
 <label class="sport-check"><input type="checkbox" value="football" onchange="updateSportCheckStyle(this)"> Футбол</label>
@@ -61,6 +61,7 @@
 </div>
 </div>
 
+<div id="newPassOverlay" class="modal" style="z-index:3000" aria-hidden="true"><div class="modal-backdrop"></div><div class="modal-sheet"><div class="modal-head"><h2>Новый пароль</h2><button class="round-btn" onclick="closeModal('newPassOverlay')" aria-label="Закрыть"><span data-ic="x" data-size="18"></span></button></div><div class="field"><label for="newPassword">Пароль</label><input type="password" id="newPassword" placeholder="Минимум 6 символов" autocomplete="new-password"></div><button class="btn btn-primary" id="newPassBtn" style="width:100%" onclick="saveNewPassword()">Сохранить пароль</button></div></div>
 <div id="privacyOverlay" class="modal privacy-overlay" onclick="if(event.target===this||event.target.classList.contains('modal-backdrop'))hidePrivacy()"><div class="modal-backdrop"></div><div class="modal-sheet privacy-box">
 <h2>Политика конфиденциальности</h2>
 <p>Мы собираем: имя, фамилию, email, пароль (хранится не в открытом виде), виды спорта, фото профиля, отметки на площадках, избранное, объявления об играх и сообщения.</p>

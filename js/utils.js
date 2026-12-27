@@ -2,6 +2,7 @@
 
 /* ---------- единый набор иконок (линейные, 24×24) ---------- */
 const ICONS={
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="8.5" cy="14.5" r=".8" fill="currentColor"/><circle cx="12" cy="14.5" r=".8" fill="currentColor"/>',
  chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
@@ -138,7 +139,7 @@ function toast(msg,type){
   const c=document.getElementById('toastContainer');
   if(Array.from(c.children).some(x=>x.dataset.msg===msg))return;
   while(c.children.length>=3)c.firstChild.remove();
-  const t=document.createElement('div');t.className='toast '+type;t.dataset.msg=msg;t.setAttribute('role','status');
+  const t=document.createElement('div');t.className='toast t-'+type;t.dataset.msg=msg;t.setAttribute('role','status');
   t.innerHTML='<span class="toast-ic">'+ic(type==='success'?'check':type==='error'?'x':'info',16,2.4)+'</span><span>'+escapeHtml(msg)+'</span>';
   c.appendChild(t);
   setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},2800);
@@ -149,7 +150,13 @@ function distanceMeters(a,b){const R=6371000,toRad=d=>d*Math.PI/180;const dLat=t
 function formatDist(m){return fmtDist(m)}
 
 /* «Failed to fetch» и т.п. — по-человечески */
-function friendlyError(m){return /fetch|network|timeout|abort/i.test(m||'')?'Нет связи с сервером. Проверьте интернет на устройстве':m}
+function friendlyError(m){m=m||'';
+  if(/fetch|network|timeout|abort/i.test(m))return 'Нет связи с сервером. Проверьте интернет на устройстве';
+  if(/password.*at least/i.test(m))return 'Пароль минимум 6 символов';
+  if(/different from the old/i.test(m))return 'Новый пароль должен отличаться от старого';
+  if(/row-level security|violates row/i.test(m))return 'Нет прав на это действие';
+  if(/duplicate key/i.test(m))return 'Уже существует';
+  return m}
 
 function fmtDist(m){return m<950?(Math.max(10,Math.round(m/10)*10))+' м':(m/1000).toFixed(m<10000?1:0).replace('.',',')+' км'}
 function plural(n,f){const a=Math.abs(n)%100,b=a%10;if(a>10&&a<20)return f[2];if(b>1&&b<5)return f[1];if(b===1)return f[0];return f[2]}

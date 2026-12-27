@@ -10,15 +10,17 @@ function togglePwd(id,btn){const inp=document.getElementById(id),ic0=btn.querySe
 
 /* Supabase вызывает это, когда человек открыл ссылку сброса пароля из письма */
 sb.auth.onAuthStateChange(async(event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){
-    const newPass=prompt('Введите новый пароль (минимум 4 символа):');
-    if(newPass&&newPass.length>=4){
-      const{error}=await sb.auth.updateUser({password:newPass});
-      if(error)toast('Не удалось сменить пароль: '+error.message,'error');
-      else toast('Пароль обновлён! Теперь войдите с новым паролем.','success');
-    }
-  }
+  if(event==='PASSWORD_RECOVERY')openModal('newPassOverlay');
 });
+async function saveNewPassword(){
+  const inp=document.getElementById('newPassword'),btn=document.getElementById('newPassBtn');
+  if(inp.value.length<6){toast('Пароль минимум 6 символов','error');return}
+  setBusy(btn,true,'Сохраняем…');
+  const{error}=await sb.auth.updateUser({password:inp.value});
+  setBusy(btn,false);
+  if(error){toast('Не удалось сменить пароль: '+friendlyError(error.message),'error');return}
+  inp.value='';closeModal('newPassOverlay');toast('Пароль обновлён','success');
+}
 async function forgotPassword(){
   const email=document.getElementById('loginEmail').value.trim().toLowerCase();
   if(!email){toast('Сначала введите email в поле выше','info');return}
@@ -35,7 +37,7 @@ async function doRegister(){
   err.classList.remove('show');
   if(!n){showErr(err,'Введите имя');return}
   if(e.indexOf('@')===-1){showErr(err,'Введите корректный email');return}
-  if(p.length<4){showErr(err,'Пароль минимум 4 символа');return}
+  if(p.length<6){showErr(err,'Пароль минимум 6 символа');return}
   if(sports.length===0){showErr(err,'Выберите хотя бы один вид спорта');return}
   const btn=document.getElementById('regSubmitBtn');setBusy(btn,true,'Сохраняем…');
   const{data,error}=await sb.auth.signUp({email:e,password:p});
@@ -195,6 +197,7 @@ onAppVisibility(visible=>{
 
 async function doLogout(){
   stopHeartbeat();if(typeof stopChatPoll==='function')stopChatPoll();if(typeof stopFriendsPoll==='function')stopFriendsPoll();
+  if(typeof stopGroupPoll==='function'){stopGroupPoll();GRP.cur=null;document.getElementById('groupPage').classList.remove('show')}
   const uid=currentUser&&currentUser.id;
   if(uid)await sb.from('checkins').delete().eq('user_id',uid);
   await sb.auth.signOut();

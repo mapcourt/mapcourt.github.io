@@ -1,6 +1,6 @@
 /* MapCourt service worker: быстрый запуск и работа оболочки без сети.
    При каждом выпуске новой версии меняйте VERSION (и APP_VERSION в js/state.js). */
-const VERSION='2026.12.09-1';
+const VERSION='2026.12.27-1';
 const CACHE='mapcourt-'+VERSION;
 const PRECACHE=['css/mapcourt.css',
   'fonts/montserrat-800-italic.woff2',

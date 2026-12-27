@@ -4,7 +4,8 @@
 async function loadVenues(){
   try{
     const{data:rows,error}=await sb.from('venues').select('*').eq('is_published',true).order('created_at',{ascending:true});
-    if(error||!rows||rows.length===0)return;
+    if(error||!rows)return;
+    if(rows.length===0){console.warn('База вернула 0 площадок, показан встроенный список');return}
     const fresh=rows.map(v=>({name:v.name,cat:v.cat,typeText:v.type_text||'',coor:[v.lat,v.lng],text:v.description||'',surface:v.surface||'—',hasNet:v.has_net||'—',light:v.light||'—',parking:v.parking||'—',hours:v.hours||'—',isOpen:v.is_open!==false,rating:v.rating_text||'—',price:v.price||'—',img:v.img_url||'',photos:Array.isArray(v.photos)?v.photos:[],credit:v.photo_credit||'',video:v.video_id||''}));
     fresh.forEach(p=>p.key=coorKey(p.coor));
     data.splice(0,data.length,...fresh);
@@ -155,7 +156,7 @@ function openCard(p){
   document.getElementById('net').innerText=p.hasNet;
   document.getElementById('light').innerText=p.light;
   document.getElementById('parking').innerText=p.parking;
-  document.getElementById('rating').innerText=p.rating;
+  document.getElementById('rating').innerHTML=ratingText(p)?ic('star',14)+' '+ratingText(p):'—';
   document.getElementById('coords').innerText=p.coor[0].toFixed(4)+', '+p.coor[1].toFixed(4);
   document.getElementById('quick-price').innerHTML='<strong>'+escapeHtml(p.price)+'</strong>';
   document.getElementById('quick-status').innerHTML='<strong>'+escapeHtml(p.hours)+'</strong>';

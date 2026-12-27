@@ -10,6 +10,7 @@ function onAvatarSelected(e){
   const file=e.target.files&&e.target.files[0];
   if(!file)return;
   if(!file.type.startsWith('image/')){toast('Выберите изображение','error');return}
+  if(file.size>15*1024*1024){toast('Слишком большое фото (больше 15 МБ)','error');e.target.value='';return}
   const reader=new FileReader();
   reader.onload=function(ev){
     const img=new Image();
@@ -20,11 +21,12 @@ function onAvatarSelected(e){
       const s=Math.min(img.width,img.height);
       ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
       const dataUrl=canvas.toDataURL('image/jpeg',0.75);
+      const prevAvatar=currentUser.avatar;
       currentUser.avatar=dataUrl;
       renderProfileBar();
       const{error}=await sb.from('profiles').update({avatar_url:dataUrl}).eq('id',currentUser.id);
       if(!error){toast('Фото профиля обновлено','success');await refreshUsersList();renderProfileBar()}
-      else toast('Не удалось сохранить фото. Попробуйте ещё раз','error');
+      else{currentUser.avatar=prevAvatar;renderProfileBar();toast('Не удалось сохранить фото. Попробуйте ещё раз','error')}
     };
     img.onerror=()=>toast('Не удалось открыть изображение','error');
     img.src=ev.target.result;
